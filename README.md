@@ -9,7 +9,7 @@ Requires EmDash 1.x. It is a **native** (trusted) plugin, because the widget is 
 ## Install
 
 ```bash
-bun add github:stephanedemotte/origin-emdash-tabs#v1.2.1
+bun add github:stephanedemotte/origin-emdash-tabs#v1.2.2
 ```
 
 ```js
@@ -55,6 +55,7 @@ Versions 1.0–1.1 declared the tabs as a list in the bar field's options, `opti
 ## How it works
 
 - **Finding each field.** The editor renders each field as a direct child of one column, in the collection's field order.
+  - **Finding the column:** the bar climbs from its own node to the nearest ancestor that also holds other field blocks. EmDash 1.7 wraps a widget in a block of its own, so the column is not always the bar's parent.
   - **By position:** the bar reads the column itself, before the first paint, and groups its blocks between `tab_…` markers. It matches them with `:nth-child()`, which reaches every field type, including selects and other plugins' widgets, which carry no id. If no marker can be read from the column, it falls back to the field order from the schema API.
   - **By id, when the column doesn't match the order:** each field's control carries `id="field-<slug>"`. An image field carries it on its whole block; a repeater carries it on its sub-fields, `field-<slug>.0.<sub>`.
 - **Hiding.** The bar tags that column and hides the inactive tabs' blocks, and the `tab_…` markers, with CSS.

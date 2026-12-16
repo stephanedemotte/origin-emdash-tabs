@@ -96,6 +96,21 @@ const fieldsOfColumn = (column, bar, barSlug) =>
     return { slug, label: labelOf(block) || slug, type: slug.startsWith(MARKER_PREFIX) ? "json" : undefined };
   });
 
+/**
+ * The editor's field column: the nearest ancestor of the bar that also holds
+ * OTHER field blocks. EmDash 1.7 wraps a widget in its own block (a fieldset
+ * inside a div), so the column is no longer always the bar's parent.
+ */
+const columnOf = (bar) => {
+  let el = bar;
+  for (let i = 0; i < 6 && el?.parentElement; i++) {
+    const p = el.parentElement;
+    if ([...p.children].some((c) => c !== el && (c.id?.startsWith("field-") || c.querySelector("[id^='field-']")))) return p;
+    el = p;
+  }
+  return bar?.parentElement ?? null;
+};
+
 /** A field block's label, without the admin's "(optional)" / "*" markers. */
 const labelOf = (block) => {
   const label = block.querySelector("label");
@@ -144,7 +159,7 @@ function Bar({ options, id }) {
   // First, from the editor column (before paint). The schema API is only the
   // fallback, for a column whose markers can't be read (no marker found there).
   useLayoutEffect(() => {
-    const column = root.current?.parentElement;
+    const column = columnOf(root.current);
     const dom = column ? fieldsOfColumn(column, root.current, barSlug) : [];
     if (dom.some(isMarker)) return void setFields(dom);
     let live = true;
@@ -166,7 +181,7 @@ function Bar({ options, id }) {
   const [order, setOrder] = useState(null);
 
   useLayoutEffect(() => {
-    const column = root.current?.parentElement;
+    const column = columnOf(root.current);
     if (!column) return;
     column.setAttribute("data-origin-tabs", mark);
     const fromSchema = fields?.length ? fields.map((f) => f.slug) : null;
